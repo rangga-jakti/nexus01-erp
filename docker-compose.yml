@@ -15,7 +15,7 @@ services:
     environment:
       POSTGRES_DB: nexus01_db
       POSTGRES_USER: nexus01_user
-      POSTGRES_PASSWORD: nexus2024_pg!
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
@@ -35,14 +35,14 @@ services:
       - "8888:8000"
     environment:
       # Django
-      SECRET_KEY: nexus-docker-secret-key-change-in-production!
-      DEBUG: "True"
+      SECRET_KEY: ${SECRET_KEY:?required}
+      DEBUG: ${DEBUG:-False}
       ALLOWED_HOSTS: localhost,127.0.0.1,0.0.0.0
 
       # Database
       DB_NAME: nexus01_db
       DB_USER: nexus01_user
-      DB_PASSWORD: nexus2024_pg!
+      DB_PASSWORD: ${DB_PASSWORD:?required}
       DB_HOST: db
       DB_PORT: "5432"
 

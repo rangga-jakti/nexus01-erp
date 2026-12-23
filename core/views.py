@@ -1,17 +1,18 @@
 """
-core/views.py — Dashboard dan shared views
+core/views.py - Dashboard dan shared views
 """
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib import messages
 
 
 @login_required
 def dashboard(request):
     """
-    Main dashboard — entry point setelah login.
+    Main dashboard - entry point setelah login.
     Data yang ditampilkan disesuaikan dengan role & company aktif.
     """
     if not request.company:
@@ -28,7 +29,7 @@ def dashboard(request):
             company=request.company,
             status=ApprovalRequest.Status.PENDING,
         ).select_related('requested_by')[:5],
-        # Stats — akan diisi saat modul lain sudah ada
+        # Stats - akan diisi saat modul lain sudah ada
         'stats': _get_dashboard_stats(request),
     }
     return render(request, 'core/dashboard.html', context)
@@ -86,7 +87,13 @@ def select_company(request):
             company = companies.get(pk=company_id)
             request.session['active_company_id'] = company.pk
             messages.success(request, f'Switched to {company.name}')
-            next_url = request.POST.get('next', 'core:dashboard')
+            next_url = request.POST.get('next', '')
+            if not url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                next_url = 'core:dashboard'
             return redirect(next_url)
         except Exception:
             messages.error(request, 'Company tidak valid atau tidak punya akses.')
@@ -131,7 +138,7 @@ def mark_notification_read(request, pk):
 
 @login_required
 def audit_log(request):
-    """Audit log viewer — hanya untuk superuser atau role dengan permission khusus."""
+    """Audit log viewer - hanya untuk superuser atau role dengan permission khusus."""
     from core.models import AuditLog
     if not request.user.is_superuser and \
        not request.user.has_nexus_perm('core.view_audit_log', request.company):

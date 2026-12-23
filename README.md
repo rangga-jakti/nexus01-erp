@@ -6,21 +6,21 @@
 
 | Layer | Teknologi |
 |-------|-----------|
-| Backend | Django 5.1.4 |
+| Backend | Django 6.0 |
 | Database | PostgreSQL (SQLite untuk dev) |
 | Frontend | HTMX + Tailwind CSS + Alpine.js |
 | Icons | Tabler Icons |
 
 ## Modul
 
-- **Core** — Audit log, Approval engine, Notifications
-- **Accounts** — Custom User, RBAC (Role + Permission), UserCompany
-- **Organization** — Company, Branch, Department (multi-company/multi-branch)
-- **Inventory** — Product, Warehouse, Stock, StockMovement
-- **Purchasing** — Supplier, PurchaseRequest, PurchaseOrder, GoodsReceipt
-- **Sales** — Customer, Quotation, SalesOrder, Delivery
-- **Finance** — Invoice, Payment, Expense
-- **Reports** — Dashboard & laporan lintas modul
+- **Core** - Audit log, Approval engine, Notifications
+- **Accounts** - Custom User, RBAC (Role + Permission), UserCompany
+- **Organization** - Company, Branch, Department (multi-company/multi-branch)
+- **Inventory** - Product, Warehouse, Stock, StockMovement
+- **Purchasing** - Supplier, PurchaseRequest, PurchaseOrder, GoodsReceipt
+- **Sales** - Customer, Quotation, SalesOrder, Delivery
+- **Finance** - Invoice, Payment, Expense
+- **Reports** - Dashboard & laporan lintas modul
 
 ## Quick Start
 
@@ -32,19 +32,21 @@ pip install -r requirements.txt
 
 # 2. Config environment
 cp .env.example .env
-# Edit .env — isi SECRET_KEY, DB credentials
+# Edit .env - isi SECRET_KEY, DB credentials
 
 # 3. Database setup
 python manage.py migrate
 
-# 4. Setup initial data (permissions, roles, company, superuser)
+# 4. Set the first admin password locally, then setup initial data
+# PowerShell: $env:NEXUS_ADMIN_PASSWORD = "<choose-a-strong-password>"
+# Bash: export NEXUS_ADMIN_PASSWORD="<choose-a-strong-password>"
 python manage.py setup_nexus
 
 # 5. Run
 python manage.py runserver
 ```
 
-**Default login:** `admin` / `nexus2024!`
+Set `NEXUS_ADMIN_PASSWORD` in your local environment before running `setup_nexus`. The command refuses to create the first superuser without it and never prints the value.
 
 ## Arsitektur
 
@@ -62,7 +64,7 @@ nexus01/
 └── static/            # CSS, JS, images
 ```
 
-## Business Flow — Pembelian Barang
+## Business Flow - Pembelian Barang
 
 ```
 Purchase Request (DRAFT)
@@ -105,3 +107,12 @@ python manage.py collectstatic
 # Jalankan dengan Gunicorn
 gunicorn nexus01.wsgi:application --bind 0.0.0.0:8000
 ```
+
+## Tests
+
+```bash
+python manage.py check
+python manage.py test core
+```
+
+GitHub Actions runs the system check, migration drift check, and the test suite on Python 3.12.

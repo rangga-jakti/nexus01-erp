@@ -1,7 +1,7 @@
-# Nexus-01 ERP — Dependencies
+# Nexus-01 ERP - Dependencies
 
 # Core
-Django>=6.0
+Django>=6.0,<7.0
 psycopg2-binary>=2.9.9       # PostgreSQL adapter
 
 # Frontend integration
@@ -22,3 +22,6 @@ reportlab>=4.0.0             # PDF
 
 # Dev tools (hapus saat production)
 django-debug-toolbar>=4.2.0
+
+# Production server
+gunicorn>=23.0,<24.0

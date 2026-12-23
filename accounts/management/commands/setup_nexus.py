@@ -7,10 +7,12 @@ Jalankan ini sekali setelah migrate pertama untuk:
 3. Setup company pertama
 4. Buat superuser pertama
 
-Ini pengganti fixtures — lebih mudah di-maintain dan bisa di-rerun safely.
+Ini pengganti fixtures - lebih mudah di-maintain dan bisa di-rerun safely.
 """
 
-from django.core.management.base import BaseCommand
+import os
+
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 
@@ -163,8 +165,8 @@ class Command(BaseCommand):
             help='Email superuser pertama'
         )
         parser.add_argument(
-            '--admin-password', default='nexus2024!',
-            help='Password superuser pertama'
+            '--admin-password', default=None,
+            help='Password superuser pertama. Lebih aman isi lewat NEXUS_ADMIN_PASSWORD.'
         )
 
     @transaction.atomic
@@ -220,7 +222,7 @@ class Command(BaseCommand):
             ])
 
             action = 'created' if created else 'updated'
-            self.stdout.write(f'   ✓ {role.name} ({len(perms_to_assign)} permissions) — {action}')
+            self.stdout.write(f'   ✓ {role.name} ({len(perms_to_assign)} permissions) - {action}')
 
         # 3. Buat company pertama
         self.stdout.write('\n🏢 Creating company...')
@@ -234,7 +236,7 @@ class Command(BaseCommand):
             }
         )
         action = 'created' if created else 'already exists'
-        self.stdout.write(f'   ✓ {company} — {action}')
+        self.stdout.write(f'   ✓ {company} - {action}')
 
         # Buat HQ branch
         branch, _ = Branch.objects.get_or_create(
@@ -250,11 +252,17 @@ class Command(BaseCommand):
         # 4. Buat superuser
         self.stdout.write('\n👤 Creating superuser...')
         admin_email = options['admin_email']
+        admin_password = options.get('admin_password') or os.environ.get('NEXUS_ADMIN_PASSWORD')
         if not User.objects.filter(email=admin_email).exists():
+            if not admin_password:
+                raise CommandError(
+                    'Set NEXUS_ADMIN_PASSWORD or pass --admin-password '
+                    'before creating the first superuser.'
+                )
             admin = User.objects.create_superuser(
                 username='admin',
                 email=admin_email,
-                password=options['admin_password'],
+                password=admin_password,
                 first_name='Super',
                 last_name='Admin',
                 is_verified=True,
@@ -268,7 +276,6 @@ class Command(BaseCommand):
                 is_active=True,
             )
             self.stdout.write(f'   ✓ Superuser created: {admin_email}')
-            self.stdout.write(f'   ✓ Password: {options["admin_password"]}')
         else:
             self.stdout.write(f'   → Superuser {admin_email} already exists')
 
@@ -276,5 +283,4 @@ class Command(BaseCommand):
         self.stdout.write('✅ Nexus-01 setup complete!')
         self.stdout.write(f'   URL: http://localhost:8000')
         self.stdout.write(f'   Admin: http://localhost:8000/admin')
-        self.stdout.write(f'   Login: {options["admin_email"]} / {options["admin_password"]}')
         self.stdout.write('='*50 + '\n')
